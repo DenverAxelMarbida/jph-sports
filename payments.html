@@ -11,19 +11,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="styles.css">
-  <style>
-    .gcash-color { color: #0064d8; }
-    .paymaya-color { color: #00a94f; }
-    .paypal-color { color: #003087; }
-    .method-logo { font-size: 1.1rem; font-weight: 800; }
-    .payment-logo-img { height: 24px; width: auto; vertical-align: middle; margin-left: 4px; }
-    .confirm-btn { background: var(--yellow); color: var(--dark); font-weight: 700; font-size: 1.05rem; border: none; border-radius: 10px; width: 100%; padding: 0.85rem; cursor: pointer; transition: background 0.2s; }
-    .confirm-btn:hover { background: var(--yellow-light); }
-    .success-overlay { display:none; position:fixed; inset:0; background:rgba(20,18,15,0.85); z-index:9999; align-items:center; justify-content:center; }
-    .success-overlay.show { display:flex; }
-    .success-box { background:#fff; border-radius:20px; padding:2.5rem; text-align:center; max-width:380px; width:90%; }
-    .success-icon { font-size:3.5rem; color:var(--green); }
-  </style>
 </head>
 <body>
 
@@ -117,9 +104,59 @@
         <div class="payment-card" id="method">
           <h6>Payment Method</h6>
           <p class="text-muted small mb-3">Choose how you want to pay</p>
-<div class="method-option active" data-method="gcash"><span class="method-logo gcash-color"></span><img src="img/gcash-logo.png" alt="" class="payment-logo-img">GCash</div>
-<div class="method-option" data-method="paymaya"><span class="method-logo paymaya-color"></span><img src="img/paymaya-logo.png" alt="" class="payment-logo-img">PayMaya</div>
-<div class="method-option" data-method="paypal"><span class="method-logo paypal-color"></span><img src="img/paypal-logo.png" alt="" class="payment-logo-img">PayPal</div>
+
+          <div class="method-option active" data-method="gcash">
+            <img src="img/gcash-logo.png" alt="GCash" class="payment-logo-img"> GCash
+          </div>
+          <div class="method-option" data-method="paymaya">
+            <img src="img/paymaya-logo.png" alt="PayMaya" class="payment-logo-img"> PayMaya
+          </div>
+          <div class="method-option" data-method="paypal">
+            <img src="img/paypal-logo.png" alt="PayPal" class="payment-logo-img"> PayPal
+          </div>
+          <div class="method-option" data-method="bank">
+            <img src="img/card.png" alt="Bank Transfer" class="payment-logo-img"> Bank Transfer
+          </div>
+
+          <!-- QR + PROOF PANEL (shown after method selected) -->
+          <div id="qrPanel" class="show">
+            <div class="qr-wrapper">
+              <div class="qr-method-badge" id="qrMethodBadge">
+                <i class="bi bi-qr-code me-1"></i>
+                <span id="qrMethodName">GCash</span>
+              </div>
+              <img src="img/qr.jpg" alt="Payment QR Code" class="qr-img" id="qrImage">
+              <p class="qr-instruction">
+                Open your <strong id="qrAppName">GCash app</strong>, tap <strong>Scan QR</strong>,<br>
+                and scan the code above to send the exact amount.
+              </p>
+            </div>
+
+            <!-- PROOF OF PAYMENT -->
+            <div class="proof-upload-area">
+              <span class="proof-upload-label">
+                <i class="bi bi-upload text-yellow me-1"></i> Upload Proof of Payment
+                <span class="text-danger">*</span>
+              </span>
+              <div class="proof-dropzone" id="proofDropzone">
+                <input type="file" id="proofFileInput" accept="image/*,.pdf" title="Upload proof of payment">
+                <i class="bi bi-cloud-arrow-up dz-icon"></i>
+                <div class="dz-text">
+                  Drag &amp; drop your screenshot here, or <span>browse file</span>
+                </div>
+                <div class="text-muted mt-1" style="font-size:0.75rem;">Accepted: JPG, PNG, PDF &bull; Max 5MB</div>
+              </div>
+              <div class="proof-file-name" id="proofFileName">
+                <i class="bi bi-check-circle-fill text-success"></i>
+                <span id="proofFileNameText"></span>
+                <button type="button" id="removeProof" style="background:none;border:none;color:#aaa;font-size:0.85rem;cursor:pointer;padding:0 4px;" title="Remove file">&times;</button>
+              </div>
+              <div class="proof-preview-wrap" id="proofPreview">
+                <img id="proofPreviewImg" src="" alt="Proof preview">
+              </div>
+            </div>
+          </div>
+
         </div>
 
         <!-- DISCOUNT CODE -->
@@ -146,7 +183,10 @@
           <div class="price-row"><span>Base Hourly Rate</span><span id="baseRate">₱250.00</span></div>
           <div class="price-row"><span>Equipment Fees</span><span>₱100.00</span></div>
           <div class="price-row"><span>VAT (12%)</span><span id="vatAmt">₱42.00</span></div>
-          <div class="price-row" id="discountRow" style="display:none;"><span class="text-success">Discount</span><span class="text-success" id="discountAmtDisplay">-₱0.00</span></div>
+          <div class="price-row" id="discountRow" style="display:none;">
+            <span class="text-success">Discount</span>
+            <span class="text-success" id="discountAmtDisplay">-₱0.00</span>
+          </div>
           <div class="price-total-row"><span>Total Amount:</span><span id="totalAmt">₱392.00</span></div>
         </div>
 
@@ -161,7 +201,9 @@
         </div>
 
         <!-- CONFIRM PAYMENT -->
-        <button class="confirm-btn mt-1" id="confirmPayBtn">Confirm Payment – <span id="confirmTotal">₱392.00</span></button>
+        <button class="confirm-btn mt-1" id="confirmPayBtn">
+          Confirm Payment – <span id="confirmTotal">₱392.00</span>
+        </button>
 
       </div>
     </div>
@@ -179,6 +221,15 @@
   </div>
 </div>
 
+<!-- QR FULL-VIEW MODAL -->
+<div class="qr-modal-overlay" id="qrModalOverlay">
+  <div class="qr-modal-inner" id="qrModalInner">
+    <img id="qrModalImg" src="img/qr.jpg" alt="QR Code Full View">
+    <div class="qr-modal-label">Scan with your <span id="qrModalAppName">GCash</span> app</div>
+    <span class="qr-zoom-hint" id="qrModalClose">Tap anywhere to close &times;</span>
+  </div>
+</div>
+
 <!-- FOOTER -->
 <footer class="jph-footer py-3 text-center">
   <div class="container small">&copy; 2026 JPH Sports Complex. Educational purposes only.</div>
@@ -187,34 +238,156 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
 <script src="auth.js"></script>
 <script>
-// Load booking from sessionStorage
+// ---- Booking data from sessionStorage ----
 const booking = JSON.parse(sessionStorage.getItem('jph_booking') || '{}');
 if (booking.court) {
   document.getElementById('pCourt').textContent = booking.court;
-  document.getElementById('pDate').textContent = booking.date;
-  document.getElementById('pTime').textContent = booking.time;
-  const base = booking.price || 250;
-  document.getElementById('baseRate').textContent = `₱${base}.00`;
-  const vat = Math.round((base + 100) * 0.12);
-  document.getElementById('vatAmt').textContent = `₱${vat}.00`;
+  document.getElementById('pDate').textContent  = booking.date;
+  document.getElementById('pTime').textContent  = booking.time;
+  const base  = booking.price || 250;
+  const vat   = Math.round((base + 100) * 0.12);
   const total = base + 100 + vat;
-  document.getElementById('totalAmt').textContent = `₱${total}.00`;
-  document.getElementById('confirmTotal').textContent = `₱${total}.00`;
+  document.getElementById('baseRate').textContent    = `₱${base}.00`;
+  document.getElementById('vatAmt').textContent      = `₱${vat}.00`;
+  document.getElementById('totalAmt').textContent    = `₱${total}.00`;
+  document.getElementById('confirmTotal').textContent= `₱${total}.00`;
 }
 
-// Method selection
+// ---- QR method config ----
+const METHOD_CONFIG = {
+  gcash:   { name: 'GCash',         app: 'GCash app',          icon: 'bi-phone',       qr: 'img/qr.jpg' },
+  paymaya: { name: 'PayMaya',       app: 'PayMaya app',        icon: 'bi-phone',       qr: 'img/qr.jpg' },
+  paypal:  { name: 'PayPal',        app: 'PayPal app',         icon: 'bi-paypal',      qr: 'img/qr.jpg' },
+  bank:    { name: 'Bank Transfer', app: 'Banking',   icon: 'bi-bank',        qr: 'img/qr.jpg' },
+};
+
+let activeMethod = 'gcash';
+let proofUploaded = false;
+
+function updateQrPanel(method) {
+  const cfg = METHOD_CONFIG[method];
+  document.getElementById('qrMethodName').textContent = cfg.name;
+  document.getElementById('qrAppName').textContent    = cfg.app;
+  document.getElementById('qrImage').src              = cfg.qr;
+  document.getElementById('qrPanel').classList.add('show');
+  // Reset proof upload when switching method
+  resetProof();
+}
+
+// ---- QR Full-View Modal ----
+const qrModalOverlay = document.getElementById('qrModalOverlay');
+const qrModalImg     = document.getElementById('qrModalImg');
+const qrModalAppName = document.getElementById('qrModalAppName');
+
+document.getElementById('qrImage').addEventListener('click', () => {
+  const cfg = METHOD_CONFIG[activeMethod];
+  qrModalImg.src = cfg.qr;
+  qrModalAppName.textContent = cfg.name;
+  qrModalOverlay.classList.add('show');
+});
+
+// Close when clicking the overlay background (not the inner box)
+qrModalOverlay.addEventListener('click', (e) => {
+  if (e.target === qrModalOverlay || e.target === document.getElementById('qrModalClose')) {
+    qrModalOverlay.classList.remove('show');
+  }
+});
+
+// Close on Escape key
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') qrModalOverlay.classList.remove('show');
+});
+
+// ---- Method selection ----
 document.querySelectorAll('.method-option').forEach(opt => {
   opt.addEventListener('click', () => {
     document.querySelectorAll('.method-option').forEach(o => o.classList.remove('active'));
     opt.classList.add('active');
+    activeMethod = opt.dataset.method;
+    updateQrPanel(activeMethod);
   });
 });
 
-// Discount
+// Init with default (gcash)
+updateQrPanel('gcash');
+
+// ---- Proof of payment upload ----
+const proofInput    = document.getElementById('proofFileInput');
+const proofDropzone = document.getElementById('proofDropzone');
+const proofFileName = document.getElementById('proofFileName');
+const proofFileNameText = document.getElementById('proofFileNameText');
+const proofPreview  = document.getElementById('proofPreview');
+const proofPreviewImg = document.getElementById('proofPreviewImg');
+const removeBtn     = document.getElementById('removeProof');
+
+proofInput.addEventListener('change', handleProofFile);
+
+function handleProofFile() {
+  const file = proofInput.files[0];
+  if (!file) return;
+
+  // Size check (5MB)
+  if (file.size > 5 * 1024 * 1024) {
+    alert('File is too large. Maximum size is 5MB.');
+    proofInput.value = '';
+    return;
+  }
+
+  proofFileNameText.textContent = file.name;
+  proofFileName.classList.add('show');
+  proofDropzone.classList.add('has-file');
+  proofUploaded = true;
+
+  // Image preview
+  if (file.type.startsWith('image/')) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      proofPreviewImg.src = e.target.result;
+      proofPreview.classList.add('show');
+    };
+    reader.readAsDataURL(file);
+  } else {
+    proofPreview.classList.remove('show');
+  }
+}
+
+function resetProof() {
+  proofInput.value = '';
+  proofFileName.classList.remove('show');
+  proofDropzone.classList.remove('has-file');
+  proofPreview.classList.remove('show');
+  proofPreviewImg.src = '';
+  proofUploaded = false;
+}
+
+removeBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  resetProof();
+});
+
+// Drag & drop visual feedback
+proofDropzone.addEventListener('dragover', e => {
+  e.preventDefault();
+  proofDropzone.style.background = 'rgba(237,185,0,0.07)';
+});
+proofDropzone.addEventListener('dragleave', () => {
+  proofDropzone.style.background = '';
+});
+proofDropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  proofDropzone.style.background = '';
+  const dt = e.dataTransfer;
+  if (dt.files.length) {
+    proofInput.files = dt.files;   // not universally supported, so also trigger manually
+    handleProofFile();
+  }
+});
+
+// ---- Discount ----
 document.getElementById('applyDiscount').addEventListener('click', () => {
   const code = document.getElementById('discountInput').value.trim().toUpperCase();
-  const msg = document.getElementById('discountMsg');
-  const err = document.getElementById('discountErr');
+  const msg  = document.getElementById('discountMsg');
+  const err  = document.getElementById('discountErr');
   msg.classList.add('d-none'); err.classList.add('d-none');
   if (code === 'STUDENT10') {
     msg.textContent = 'Discount applied: 10% off!';
@@ -232,20 +405,28 @@ document.getElementById('applyDiscount').addEventListener('click', () => {
   }
 });
 
-// Cancel
+// ---- Cancel booking ----
 document.getElementById('cancelBookingBtn').addEventListener('click', () => {
-  if(confirm('Are you sure you want to cancel this booking?')) {
+  if (confirm('Are you sure you want to cancel this booking?')) {
     document.querySelector('.status-active').textContent = 'Cancelled';
-    document.querySelector('.status-active').className = 'status-cancelled';
-    document.getElementById('cancelBookingBtn').disabled = true;
-    document.getElementById('confirmPayBtn').disabled = true;
+    document.querySelector('.status-active').className  = 'status-cancelled';
+    document.getElementById('cancelBookingBtn').disabled  = true;
+    document.getElementById('confirmPayBtn').disabled     = true;
   }
 });
 
-// Confirm
+// ---- Confirm payment ----
 document.getElementById('confirmPayBtn').addEventListener('click', () => {
-  const email = document.getElementById('erecipientEmail').value;
-  if (!email) { alert('Please enter an e-receipt email address.'); return; }
+  const email = document.getElementById('erecipientEmail').value.trim();
+  if (!email) {
+    alert('Please enter an e-receipt email address.');
+    return;
+  }
+  if (!proofUploaded) {
+    alert('Please upload your proof of payment before confirming.');
+    document.getElementById('proofDropzone').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
   document.getElementById('successOverlay').classList.add('show');
 });
 </script>
